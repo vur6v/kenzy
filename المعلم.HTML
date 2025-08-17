@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة المدرسين - نظام إدارة الأكاديمية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #4895ef;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --success-color: #4cc9f0;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background-color: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+        
+        .header h1 {
+            color: var(--primary-color);
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: var(--dark-color);
+            opacity: 0.8;
+        }
+        
+        .add-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 60px;
+            height: 60px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            z-index: 100;
+        }
+        
+        .add-btn:hover {
+            background-color: var(--secondary-color);
+            transform: scale(1.1);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .modal-header h2 {
+            color: var(--primary-color);
+        }
+        
+        .close-btn {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+            transition: var(--transition);
+        }
+        
+        .close-btn:hover {
+            color: var(--danger-color);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .form-group input, 
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        .form-group input:focus, 
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.2);
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        .sections-container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .section {
+            flex: 1;
+            border: 1px solid #eee;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            background-color: #f9f9f9;
+        }
+        
+        .section h3 {
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .checkbox-group {
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 5px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 8px;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+        
+        .checkbox-item:hover {
+            background-color: rgba(0, 0, 0, 0.03);
+        }
+        
+        .checkbox-item input {
+            margin-left: 10px;
+        }
+        
+        .checkbox-item label {
+            cursor: pointer;
+            flex: 1;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        
+        .btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: #666;
+            margin-left: 10px;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #555;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .teachers-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .teachers-table th, 
+        .teachers-table td {
+            padding: 15px;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .teachers-table th {
+            background-color: #f5f7fa;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        .teachers-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .teachers-table tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin: 2px;
+        }
+        
+        .badge-primary {
+            background-color: #e0e7ff;
+            color: var(--primary-color);
+        }
+        
+        .badge-success {
+            background-color: #e1f7ea;
+            color: #27ae60;
+        }
+        
+        .action-btn {
+            padding: 8px 12px;
+            border-radius: 5px;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            margin-right: 5px;
+        }
+        
+        .edit-btn {
+            background-color: var(--accent-color);
+        }
+        
+        .edit-btn:hover {
+            background-color: #3a7bbf;
+        }
+        
+        .delete-btn {
+            background-color: var(--danger-color);
+        }
+        
+        .delete-btn:hover {
+            background-color: #c44134;
+        }
+        
+        .no-teachers {
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+        
+        .no-teachers i {
+            font-size: 3rem;
+            color: #ddd;
+            margin-bottom: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .sections-container {
+                flex-direction: column;
+            }
+            
+            .teachers-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .modal-content {
+                width: 95%;
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-chalkboard-teacher"></i> إدارة المدرسين</h1>
+            <p>إضافة وتعديل بيانات المدرسين والمواد والصفوف</p>
+        </div>
+        
+        <!-- زر إضافة مدرس جديد -->
+        <div class="add-btn" id="addTeacherBtn">
+            <i class="fas fa-plus"></i>
+        </div>
+        
+        <!-- نموذج إضافة/تعديل مدرس -->
+        <div class="modal" id="teacherModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="modalTitle">إضافة مدرس جديد</h2>
+                    <span class="close-btn" id="closeModalBtn">&times;</span>
+                </div>
+                <form id="teacherForm">
+                    <input type="hidden" id="teacherId">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="teacherName">اسم المدرس بالكامل</label>
+                            <input type="text" id="teacherName" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="teacherPhone">رقم الهاتف</label>
+                            <input type="tel" id="teacherPhone" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="joinDate">تاريخ التعيين</label>
+                            <input type="date" id="joinDate" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="teacherEmail">البريد الإلكتروني (اختياري)</label>
+                            <input type="email" id="teacherEmail">
+                        </div>
+                    </div>
+                    
+                    <!-- الخانات الجديدة المضافة -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="lessonPrice">سعر الحصة (اختياري)</label>
+                            <input type="number" id="lessonPrice" min="0">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="teacherPercentage">النسبة % (اختياري)</label>
+                            <input type="number" id="teacherPercentage" min="0" max="100">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="totalSalary">الإجمالي (اختياري)</label>
+                            <input type="number" id="totalSalary" min="0" readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="sections-container">
+                        <div class="section">
+                            <h3><i class="fas fa-book"></i> المواد الدراسية</h3>
+                            <div class="checkbox-group">
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="math" value="الرياضيات">
+                                    <label for="math">الرياضيات</label>
+                                </div>
+                                
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="science" value="العلوم">
+                                    <label for="science">العلوم</label>
+                                </div>
+                                
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="arabic" value="اللغة العربية">
+                                    <label for="arabic">اللغة العربية</label>
+                                </div>
+                                
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="english" value="اللغة الإنجليزية">
+                                    <label for="english">اللغة الإنجليزية</label>
+                                </div>
+                                
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="social" value="الدراسات الاجتماعية">
+                                    <label for="social">الدراسات الاجتماعية</label>
+                                </div>
+                                
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="technology" value="تكنولوجيا">
+                                    <label for="technology">تكنولوجيا</label>
+                                </div>
+                                
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="quran" value="تحفيظ قرآن">
+                                    <label for="quran">تحفيظ قرآن</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="section">
+                            <h3><i class="fas fa-graduation-cap"></i> الصفوف الدراسية</h3>
+                            <div class="checkbox-group">
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="grade1" value="الصف الأول">
+                                    <label for="grade1">الصف الأول الابتدائي</label>
+                                </div>
+                                
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="grade2" value="الصف الثاني">
+                                    <label for="grade2">الصف الثاني الابتدائي</label>
+                                </div>
+                                
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="grade3" value="الصف الثالث">
+                                    <label for="grade3">الصف الثالث الابتدائي</label>
+                                </div>
+                                
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="grade4" value="الصف الرابع">
+                                    <label for="grade4">الصف الرابع الابتدائي</label>
+                                </div>
+                                
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="grade5" value="الصف الخامس">
+                                    <label for="grade5">الصف الخامس الابتدائي</label>
+                                </div>
+                                
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="grade6" value="الصف السادس">
+                                    <label for="grade6">الصف السادس الابتدائي</label>
+                                </div>
+                                
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="grade7" value="الصف الأول الإعدادي">
+                                    <label for="grade7">الصف الأول الإعدادي</label>
+                                </div>
+                                
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="grade8" value="الصف الثاني الإعدادي">
+                                    <label for="grade8">الصف الثاني الإعدادي</label>
+                                </div>
+                                
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="grade9" value="الصف الثالث الإعدادي">
+                                    <label for="grade9">الصف الثالث الإعدادي</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" style="text-align: left;">
+                        <button type="submit" class="btn">حفظ البيانات</button>
+                        <button type="button" class="btn btn-secondary" id="cancelBtn">إلغاء</button>
+                        <button type="button" class="btn btn-danger" id="deleteBtn" style="display: none;">حذف المدرس</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- جدول المدرسين -->
+        <div id="teachersTableContainer">
+            <table class="teachers-table">
+                <thead>
+                    <tr>
+                        <th width="5%">#</th>
+                        <th width="15%">اسم المدرس</th>
+                        <th width="10%">رقم الهاتف</th>
+                        <th width="10%">تاريخ التعيين</th>
+                        <th width="10%">سعر الحصة</th>
+                        <th width="10%">النسبة %</th>
+                        <th width="10%">الإجمالي</th>
+                        <th width="15%">المواد الدراسية</th>
+                        <th width="10%">الصفوف</th>
+                        <th width="5%">إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="teachersTableBody">
+                    <!-- سيتم ملء هذا القسم بالمدرسين -->
+                </tbody>
+            </table>
+            
+            <div id="noTeachersMessage" class="no-teachers" style="display: none;">
+                <i class="fas fa-user-graduate"></i>
+                <h3>لا يوجد مدرسين مسجلين</h3>
+                <p>اضغط على زر + لإضافة مدرس جديد</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // بيانات المدرسين (سيتم تخزينها في localStorage)
+        let teachers = JSON.parse(localStorage.getItem('teachers')) || [];
+        let currentEditId = null;
+        
+        // عناصر DOM
+        const addTeacherBtn = document.getElementById('addTeacherBtn');
+        const teacherModal = document.getElementById('teacherModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const deleteBtn = document.getElementById('deleteBtn');
+        const teacherForm = document.getElementById('teacherForm');
+        const teachersTableBody = document.getElementById('teachersTableBody');
+        const noTeachersMessage = document.getElementById('noTeachersMessage');
+        const modalTitle = document.getElementById('modalTitle');
+        const lessonPriceInput = document.getElementById('lessonPrice');
+        const percentageInput = document.getElementById('teacherPercentage');
+        const totalSalaryInput = document.getElementById('totalSalary');
+        
+        // حساب الإجمالي عند تغيير سعر الحصة أو النسبة
+        function calculateTotal() {
+            const price = parseFloat(lessonPriceInput.value) || 0;
+            const percentage = parseFloat(percentageInput.value) || 0;
+            
+            if (price > 0 && percentage > 0) {
+                const total = price * (percentage / 100);
+                totalSalaryInput.value = total.toFixed(2);
+            } else {
+                totalSalaryInput.value = '';
+            }
+        }
+        
+        lessonPriceInput.addEventListener('input', calculateTotal);
+        percentageInput.addEventListener('input', calculateTotal);
+        
+        // فتح النموذج للإضافة
+        addTeacherBtn.addEventListener('click', () => {
+            currentEditId = null;
+            modalTitle.textContent = 'إضافة مدرس جديد';
+            deleteBtn.style.display = 'none';
+            teacherForm.reset();
+            document.getElementById('joinDate').valueAsDate = new Date();
+            teacherModal.style.display = 'flex';
+        });
+        
+        // إغلاق النموذج
+        function closeModal() {
+            teacherModal.style.display = 'none';
+        }
+        
+        closeModalBtn.addEventListener('click', closeModal);
+        cancelBtn.addEventListener('click', closeModal);
+        
+        // إغلاق النموذج عند النقر خارج المحتوى
+        window.addEventListener('click', (e) => {
+            if (e.target === teacherModal) {
+                closeModal();
+            }
+        });
+        
+        // فتح النموذج للتعديل
+        function editTeacher(id) {
+            const teacher = teachers.find(t => t.id === id);
+            if (!teacher) return;
+            
+            currentEditId = id;
+            modalTitle.textContent = 'تعديل بيانات المدرس';
+            deleteBtn.style.display = 'inline-block';
+            
+            // تعبئة البيانات في النموذج
+            document.getElementById('teacherId').value = teacher.id;
+            document.getElementById('teacherName').value = teacher.name;
+            document.getElementById('teacherPhone').value = teacher.phone;
+            document.getElementById('teacherEmail').value = teacher.email || '';
+            document.getElementById('joinDate').value = teacher.joinDate;
+            document.getElementById('lessonPrice').value = teacher.lessonPrice || '';
+            document.getElementById('teacherPercentage').value = teacher.percentage || '';
+            document.getElementById('totalSalary').value = teacher.totalSalary || '';
+            
+            // تفريغ جميع الخيارات المحددة
+            document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            
+            // تحديد المواد الخاصة بالمدرس
+            teacher.subjects.forEach(subject => {
+                const checkbox = document.querySelector(`input[value="${subject}"]`);
+                if (checkbox) checkbox.checked = true;
+            });
+            
+            // تحديد الصفوف الخاصة بالمدرس
+            teacher.grades.forEach(grade => {
+                const checkbox = document.querySelector(`input[value="${grade}"]`);
+                if (checkbox) checkbox.checked = true;
+            });
+            
+            teacherModal.style.display = 'flex';
+        }
+        
+        // حذف المدرس
+        deleteBtn.addEventListener('click', () => {
+            if (currentEditId && confirm('هل أنت متأكد من حذف هذا المدرس؟')) {
+                teachers = teachers.filter(teacher => teacher.id !== currentEditId);
+                localStorage.setItem('teachers', JSON.stringify(teachers));
+                renderTeachers();
+                closeModal();
+            }
+        });
+        
+        // حفظ بيانات المدرس (إضافة/تعديل)
+        teacherForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const teacherData = {
+                id: currentEditId || Date.now(),
+                name: document.getElementById('teacherName').value,
+                phone: document.getElementById('teacherPhone').value,
+                email: document.getElementById('teacherEmail').value,
+                joinDate: document.getElementById('joinDate').value,
+                lessonPrice: document.getElementById('lessonPrice').value || null,
+                percentage: document.getElementById('teacherPercentage').value || null,
+                totalSalary: document.getElementById('totalSalary').value || null,
+                subjects: [],
+                grades: []
+            };
+            
+            // جمع المواد المحددة
+            document.querySelectorAll('.section:first-child input[type="checkbox"]:checked').forEach(checkbox => {
+                teacherData.subjects.push(checkbox.value);
+            });
+            
+            // جمع الصفوف المحددة
+            document.querySelectorAll('.section:last-child input[type="checkbox"]:checked').forEach(checkbox => {
+                teacherData.grades.push(checkbox.value);
+            });
+            
+            // التحقق من اختيار مواد وصفوف
+            if (teacherData.subjects.length === 0 || teacherData.grades.length === 0) {
+                alert('يجب اختيار مادة واحدة على الأقل وصف واحد على الأقل');
+                return;
+            }
+            
+            // إضافة أو تعديل المدرس
+            if (currentEditId) {
+                // تعديل المدرس الموجود
+                const index = teachers.findIndex(t => t.id === currentEditId);
+                if (index !== -1) {
+                    teachers[index] = teacherData;
+                }
+            } else {
+                // إضافة مدرس جديد
+                teachers.push(teacherData);
+            }
+            
+            localStorage.setItem('teachers', JSON.stringify(teachers));
+            renderTeachers();
+            closeModal();
+            alert(`تم ${currentEditId ? 'تعديل' : 'حفظ'} بيانات المدرس بنجاح`);
+        });
+        
+        // عرض المدرسين في الجدول
+        function renderTeachers() {
+            teachersTableBody.innerHTML = '';
+            
+            if (teachers.length === 0) {
+                noTeachersMessage.style.display = 'block';
+                return;
+            }
+            
+            noTeachersMessage.style.display = 'none';
+            
+            teachers.forEach((teacher, index) => {
+                const tr = document.createElement('tr');
+                
+                // عرض المواد كـ badges
+                const subjectsBadges = teacher.subjects.map(subject => 
+                    `<span class="badge badge-primary">${subject}</span>`
+                ).join(' ');
+                
+                // عرض الصفوف كـ badges
+                const gradesBadges = teacher.grades.map(grade => 
+                    `<span class="badge badge-success">${grade}</span>`
+                ).join(' ');
+                
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${teacher.name}</td>
+                    <td>${teacher.phone}</td>
+                    <td>${teacher.joinDate}</td>
+                    <td>${teacher.lessonPrice || '-'}</td>
+                    <td>${teacher.percentage || '-'}</td>
+                    <td>${teacher.totalSalary || '-'}</td>
+                    <td>${subjectsBadges}</td>
+                    <td>${gradesBadges}</td>
+                    <td>
+                        <button class="action-btn edit-btn" onclick="editTeacher(${teacher.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="action-btn delete-btn" onclick="deleteTeacher(${teacher.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                
+                teachersTableBody.appendChild(tr);
+            });
+        }
+        
+        // حذف المدرس مباشرة من الجدول
+        function deleteTeacher(id) {
+            if (confirm('هل أنت متأكد من حذف هذا المدرس؟')) {
+                teachers = teachers.filter(teacher => teacher.id !== id);
+                localStorage.setItem('teachers', JSON.stringify(teachers));
+                renderTeachers();
+            }
+        }
+        
+        // عرض المدرسين عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTeachers();
+            
+            // تعيين تاريخ اليوم كقيمة افتراضية
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('joinDate').value = today;
+        });
+    </script>
+</body>
+</html>

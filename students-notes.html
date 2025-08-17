@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ملاحظات الطلاب - نظام إدارة الأكاديمية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- إضافة مكتبة html2canvas لالتقاط الشاشة -->
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #4895ef;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --success-color: #4cc9f0;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --border-radius: 12px;
+            --box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+            --present-color: #2ecc71;
+            --absent-color: #e74c3c;
+            --note-color: #f6e05e;
+            --whatsapp-color: #25D366;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: var(--primary-color);
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: var(--dark-color);
+            opacity: 0.8;
+        }
+        
+        .search-container {
+            background-color: white;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-container input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+        }
+        
+        .search-container button {
+            padding: 0 20px;
+            border-radius: var(--border-radius);
+            border: none;
+            background-color: var(--primary-color);
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .search-container button:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .students-container {
+            margin-top: 20px;
+        }
+        
+        .grade-section {
+            margin-bottom: 30px;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+        }
+        
+        .grade-header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .students-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .students-table th, 
+        .students-table td {
+            padding: 15px;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .students-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        .students-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .note-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .note-form textarea {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            min-height: 60px;
+            resize: vertical;
+        }
+        
+        .note-form button {
+            padding: 0 20px;
+            border-radius: var(--border-radius);
+            border: none;
+            background-color: var(--primary-color);
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+            align-self: flex-end;
+            height: 60px;
+        }
+        
+        .note-form button:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .notes-container {
+            margin-top: 10px;
+        }
+        
+        .note-item {
+            background-color: #fff9db;
+            padding: 12px;
+            border-radius: var(--border-radius);
+            margin-bottom: 10px;
+            border-left: 4px solid var(--note-color);
+            position: relative;
+        }
+        
+        .note-date {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .delete-note {
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .no-notes {
+            color: #666;
+            text-align: center;
+            padding: 10px;
+            font-style: italic;
+        }
+        
+        .no-students {
+            background-color: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            text-align: center;
+            color: #666;
+        }
+        
+        /* زر الواتساب */
+        .whatsapp-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 60px;
+            height: 60px;
+            background-color: var(--whatsapp-color);
+            color: white;
+            border-radius: 50%;
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            z-index: 100;
+        }
+        
+        .whatsapp-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        /* قائمة الطلاب لمشاركة الواتساب */
+        .whatsapp-list {
+            display: none;
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            width: 250px;
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 200;
+        }
+        
+        .whatsapp-list.show {
+            display: block;
+        }
+        
+        .whatsapp-list-header {
+            padding: 10px 15px;
+            background-color: var(--whatsapp-color);
+            color: white;
+            border-top-left-radius: var(--border-radius);
+            border-top-right-radius: var(--border-radius);
+            font-weight: bold;
+        }
+        
+        .whatsapp-list-item {
+            padding: 10px 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .whatsapp-list-item:hover {
+            background-color: #f5f5f5;
+        }
+        
+        @media (max-width: 768px) {
+            .students-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .note-form {
+                flex-direction: column;
+            }
+            
+            .note-form button {
+                width: 100%;
+                height: auto;
+                padding: 10px;
+            }
+            
+            .whatsapp-btn {
+                bottom: 20px;
+                right: 20px;
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+            }
+            
+            .whatsapp-list {
+                bottom: 80px;
+                right: 20px;
+                width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-sticky-note"></i> ملاحظات الطلاب</h1>
+            <p>إدارة الملاحظات والتقارير للطلاب المسجلين</p>
+        </div>
+        
+        <!-- شريط البحث -->
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="ابحث عن طالب...">
+            <button id="searchBtn"><i class="fas fa-search"></i> بحث</button>
+        </div>
+        
+        <!-- قائمة الطلاب -->
+        <div class="students-container" id="studentsContainer">
+            <!-- سيتم ملء هذا القسم بالطلاب حسب الصفوف -->
+        </div>
+        
+        <!-- زر الواتساب -->
+        <div class="whatsapp-btn" id="whatsappBtn">
+            <i class="fab fa-whatsapp"></i>
+        </div>
+        
+        <!-- قائمة الطلاب لمشاركة الواتساب -->
+        <div class="whatsapp-list" id="whatsappList">
+            <div class="whatsapp-list-header">اختر طالب للمشاركة</div>
+            <!-- سيتم ملؤها بالطلاب -->
+        </div>
+    </div>
+
+    <script>
+        // بيانات الطلاب والملاحظات (سيتم تخزينها في localStorage)
+        let students = JSON.parse(localStorage.getItem('students')) || [];
+        let studentNotes = JSON.parse(localStorage.getItem('studentNotes')) || [];
+        
+        // عناصر DOM
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const studentsContainer = document.getElementById('studentsContainer');
+        const whatsappBtn = document.getElementById('whatsappBtn');
+        const whatsappList = document.getElementById('whatsappList');
+        
+        // عرض الطلاب حسب الصفوف
+        function renderStudents(filter = '') {
+            studentsContainer.innerHTML = '';
+            
+            // تصفية الطلاب إذا كان هناك بحث
+            const filteredStudents = filter ? 
+                students.filter(student => 
+                    student.name.includes(filter) || 
+                    student.grade.includes(filter) ||
+                    (student.phone && student.phone.includes(filter))
+                ) : students;
+            
+            // تجميع الطلاب حسب الصفوف
+            const grades = {};
+            filteredStudents.forEach(student => {
+                if (!grades[student.grade]) {
+                    grades[student.grade] = [];
+                }
+                grades[student.grade].push(student);
+            });
+            
+            // عرض الطلاب حسب الصفوف
+            for (const grade in grades) {
+                const gradeStudents = grades[grade];
+                
+                const gradeSection = document.createElement('div');
+                gradeSection.className = 'grade-section';
+                
+                const gradeHeader = document.createElement('div');
+                gradeHeader.className = 'grade-header';
+                gradeHeader.textContent = grade;
+                
+                const table = document.createElement('table');
+                table.className = 'students-table';
+                
+                // رأس الجدول
+                const thead = document.createElement('thead');
+                thead.innerHTML = `
+                    <tr>
+                        <th>الرقم</th>
+                        <th>اسم الطالب</th>
+                        <th>رقم الهاتف</th>
+                        <th>الملاحظات</th>
+                    </tr>
+                `;
+                
+                // جسم الجدول
+                const tbody = document.createElement('tbody');
+                
+                gradeStudents.forEach((student, index) => {
+                    // جلب ملاحظات هذا الطالب
+                    const notes = studentNotes.filter(note => note.studentId === student.id);
+                    
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>${student.name}</td>
+                        <td>${student.phone || '---'}</td>
+                        <td>
+                            <!-- نموذج إضافة ملاحظة جديدة -->
+                            <div class="note-form">
+                                <textarea id="note-text-${student.id}" placeholder="اكتب ملاحظة جديدة..."></textarea>
+                                <button onclick="addNote(${student.id})"><i class="fas fa-save"></i> حفظ</button>
+                            </div>
+                            
+                            <!-- عرض الملاحظات الموجودة -->
+                            <div class="notes-container" id="notes-${student.id}">
+                                ${notes.length > 0 ? 
+                                    notes.map(note => `
+                                        <div class="note-item">
+                                            <button class="delete-note" onclick="deleteNote(${note.id})">×</button>
+                                            <p>${note.text}</p>
+                                            <div class="note-date">${formatDate(note.date)}</div>
+                                        </div>
+                                    `).join('') : 
+                                    '<p class="no-notes">لا توجد ملاحظات لهذا الطالب</p>'
+                                }
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                
+                table.appendChild(thead);
+                table.appendChild(tbody);
+                
+                gradeSection.appendChild(gradeHeader);
+                gradeSection.appendChild(table);
+                studentsContainer.appendChild(gradeSection);
+            }
+            
+            // عرض رسالة إذا لم يكن هناك طلاب
+            if (filteredStudents.length === 0) {
+                const noStudents = document.createElement('div');
+                noStudents.className = 'no-students';
+                noStudents.textContent = filter ? 
+                    'لا توجد نتائج مطابقة للبحث' : 
+                    'لا يوجد طلاب مسجلين حتى الآن.';
+                studentsContainer.appendChild(noStudents);
+            }
+            
+            // تحديث قائمة الواتساب
+            updateWhatsappList();
+        }
+        
+        // تحديث قائمة الواتساب
+        function updateWhatsappList() {
+            whatsappList.innerHTML = '<div class="whatsapp-list-header">اختر طالب للمشاركة</div>';
+            
+            if (students.length === 0) {
+                const item = document.createElement('div');
+                item.className = 'whatsapp-list-item';
+                item.textContent = 'لا يوجد طلاب';
+                whatsappList.appendChild(item);
+                return;
+            }
+            
+            students.forEach(student => {
+                const item = document.createElement('div');
+                item.className = 'whatsapp-list-item';
+                item.textContent = `${student.name} - ${student.grade}`;
+                item.dataset.studentId = student.id;
+                item.addEventListener('click', () => shareStudentViaWhatsapp(student.id));
+                whatsappList.appendChild(item);
+            });
+        }
+        
+        // مشاركة الطالب عبر الواتساب
+        function shareStudentViaWhatsapp(studentId) {
+            const student = students.find(s => s.id === studentId);
+            if (!student) return;
+            
+            // إخفاء قائمة الواتساب
+            whatsappList.classList.remove('show');
+            
+            // العثور على صف الطالب في الجدول
+            const studentRow = document.querySelector(`tr:has(td:nth-child(2):contains("${student.name}")`);
+            if (!studentRow) return;
+            
+            // أخذ لقطة للشاشة للصف فقط
+            html2canvas(studentRow).then(canvas => {
+                // تحويل Canvas إلى صورة
+                const image = canvas.toDataURL('image/png');
+                
+                // إنشاء رابط مؤقت للتنزيل
+                const link = document.createElement('a');
+                link.href = image;
+                link.download = `ملاحظات_${student.name}.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                // إنشاء نص للرسالة
+                const notes = studentNotes.filter(note => note.studentId === student.id);
+                let message = `*ملاحظات الطالب:* ${student.name}\n`;
+                message += `*الصف:* ${student.grade}\n`;
+                message += `*رقم الهاتف:* ${student.phone || 'غير متوفر'}\n\n`;
+                message += `*الملاحظات:*\n`;
+                
+                if (notes.length > 0) {
+                    notes.forEach((note, index) => {
+                        message += `${index + 1}. ${note.text} (${formatDate(note.date)})\n`;
+                    });
+                } else {
+                    message += 'لا توجد ملاحظات\n';
+                }
+                
+                // تشفير النص للرابط
+                const encodedMessage = encodeURIComponent(message);
+                
+                // فتح واتساب مع الرسالة
+                window.open(`https://wa.me/?text=${encodedMessage}`, '_blank');
+            });
+        }
+        
+        // إضافة ملاحظة جديدة
+        function addNote(studentId) {
+            const noteText = document.getElementById(`note-text-${studentId}`).value.trim();
+            
+            if (noteText) {
+                const newNote = {
+                    id: Date.now(),
+                    studentId,
+                    text: noteText,
+                    date: new Date().toISOString()
+                };
+                
+                studentNotes.push(newNote);
+                localStorage.setItem('studentNotes', JSON.stringify(studentNotes));
+                
+                // تحديث العرض
+                renderStudents(searchInput.value.trim());
+                
+                // مسح حقل النص
+                document.getElementById(`note-text-${studentId}`).value = '';
+            }
+        }
+        
+        // حذف ملاحظة
+        function deleteNote(noteId) {
+            if (confirm('هل أنت متأكد من حذف هذه الملاحظة؟')) {
+                studentNotes = studentNotes.filter(note => note.id !== noteId);
+                localStorage.setItem('studentNotes', JSON.stringify(studentNotes));
+                renderStudents(searchInput.value.trim());
+            }
+        }
+        
+        // تنسيق التاريخ
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('ar-EG', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        // البحث عن الطلاب
+        searchBtn.addEventListener('click', () => {
+            renderStudents(searchInput.value.trim());
+        });
+        
+        // البحث عند الضغط على Enter
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                renderStudents(searchInput.value.trim());
+            }
+        });
+        
+        // إظهار/إخفاء قائمة الواتساب
+        whatsappBtn.addEventListener('click', () => {
+            whatsappList.classList.toggle('show');
+        });
+        
+        // إغلاق قائمة الواتساب عند النقر خارجها
+        document.addEventListener('click', (e) => {
+            if (!whatsappBtn.contains(e.target) && !whatsappList.contains(e.target)) {
+                whatsappList.classList.remove('show');
+            }
+        });
+        
+        // عرض الطلاب عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', () => {
+            renderStudents();
+        });
+    </script>
+</body>
+</html>

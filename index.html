@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة الأكاديمية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #4895ef;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --success-color: #4cc9f0;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --border-radius: 12px;
+            --box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: var(--primary-color);
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: var(--dark-color);
+            opacity: 0.8;
+        }
+        
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        
+        .btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 25px 15px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            text-decoration: none;
+            color: var(--dark-color);
+            transition: var(--transition);
+            text-align: center;
+            border: 2px solid transparent;
+        }
+        
+        .btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary-color);
+        }
+        
+        .btn i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+        
+        .btn h3 {
+            margin-bottom: 5px;
+            font-size: 1.2rem;
+        }
+        
+        .btn p {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 600px) {
+            .buttons-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-graduation-cap"></i> نظام إدارة الأكاديمية</h1>
+            <p>اختر الخدمة التي تريد الوصول إليها</p>
+        </div>
+        
+        <div class="buttons-grid">
+            <!-- حجز الكورسات -->
+            <a href="courses.html" class="btn">
+                <i class="fas fa-calendar-check"></i>
+                <h3>حجز الكورسات</h3>
+                <p>إدارة حجوزات الكورسات والجدولة</p>
+            </a>
+            
+            <!-- الملاحظات -->
+            <a href="students-notes.html" class="btn">
+                <i class="fas fa-clipboard-list"></i>
+                <h3>الملاحظات</h3>
+                <p>إدارة الملاحظات والتقارير</p>
+            </a>
+            
+            <!-- طلاب الأكاديمية -->
+            <a href="students.html" class="btn">
+                <i class="fas fa-users"></i>
+                <h3>طلاب الأكاديمية</h3>
+                <p>إدارة بيانات الطلاب والسجلات</p>
+            </a>
+            
+            <!-- الخزنة -->
+            <a href="finance.html" class="btn">
+                <i class="fas fa-money-bill-wave"></i>
+                <h3>الخزنة</h3>
+                <p>إدارة الحسابات المالية والمصروفات</p>
+            </a>
+             <a href="attendance.html" class="btn">
+                <i class="fas fa-money-bill-wave"></i>
+                <h3>الحضور و الغياب</h3>
+                <p>إدارة الحسابات المالية والمصروفات</p>
+            </a>
+            
+     <a href="المعلم.HTML" class="btn">
+                <i class="fas fa-money-bill-wave"></i>
+                <h3>المعلمين</h3>
+                <p>ادارة كل شئون المعلمين</p>
+            </a>
+
+        </div>
+        
+        <div class="footer">
+            جميع الحقوق محفوظة &copy; <span id="year"></span>
+        </div>
+    </div>
+
+    <script>
+        // عرض السنة الحالية في الفوتر
+        document.getElementById('year').textContent = new Date().getFullYear();
+    </script>
+</body>
+</html>
